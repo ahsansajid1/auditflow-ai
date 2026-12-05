@@ -1,0 +1,12 @@
+R1: Any single invoice above 500 USD requires manager approval.
+R2: Meals and entertainment are limited to 50 USD per invoice.
+R3: Alcohol and tobacco are never reimbursable.
+R4: Software subscriptions above 200 USD require manager approval.
+R5: Every invoice must show vendor name, invoice number and date.
+R6: Invoices older than 90 days are not accepted.
+R7: Travel must be economy class; hotels are limited to 150 USD per night.
+R8: Office supplies up to 100 USD need no approval.
+R9: Invoices must be in USD or PKR; other currencies need finance review.
+R10: Duplicate invoices must be rejected.
+R11: Personal expenses are not reimbursable.
+R12: Invoices above 200 USD must show a tax ID.
