@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AuditFlow AI — Invoice Policy Audit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+  <!-- Dark Navy Hero -->
+  <header class="bg-[#0b1528] text-white border-b border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+      <div class="inline-flex items-center gap-2 rounded-full bg-yellow-400/15 border border-yellow-400/30 px-3 py-1 text-xs font-semibold text-yellow-300 tracking-wide uppercase mb-4">
+        <span class="h-2 w-2 rounded-full bg-yellow-400"></span>
+        AI Expense Guardrails
+      </div>
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+        AuditFlow <span class="text-yellow-400">AI</span>
+      </h1>
+      <p class="mt-2 text-sm sm:text-base text-slate-300 max-w-2xl">
+        Turn raw invoice images and PDFs into policy-checked, guardrail-protected records in seconds.
+      </p>
+      <p class="mt-4 inline-block rounded-lg bg-slate-900/80 border border-slate-700/80 px-3.5 py-2 text-xs sm:text-sm text-yellow-200 font-medium">
+        Illustrative: 200 invoices x 10 min = ~33 hours/month of manual work.
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- 3-Step Stepper -->
+    <nav aria-label="Audit progress" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4">
+      <ol class="grid grid-cols-3 gap-2 sm:gap-4">
+        <li id="step-1" class="flex items-center gap-2.5">
+          <span id="step-1-badge" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-yellow-400 text-[#0b1528]">1</span>
+          <div class="min-w-0">
+            <p id="step-1-title" class="text-xs sm:text-sm font-semibold text-slate-900 truncate">Upload</p>
+            <p class="hidden sm:block text-xs text-slate-500">Select invoice</p>
+          </div>
+        </li>
+        <li id="step-2" class="flex items-center gap-2.5">
+          <span id="step-2-badge" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-slate-200 text-slate-600">2</span>
+          <div class="min-w-0">
+            <p id="step-2-title" class="text-xs sm:text-sm font-semibold text-slate-500 truncate">Audit</p>
+            <p class="hidden sm:block text-xs text-slate-400">AI + guardrails</p>
+          </div>
+        </li>
+        <li id="step-3" class="flex items-center gap-2.5">
+          <span id="step-3-badge" class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-slate-200 text-slate-600">3</span>
+          <div class="min-w-0">
+            <p id="step-3-title" class="text-xs sm:text-sm font-semibold text-slate-500 truncate">Result</p>
+            <p class="hidden sm:block text-xs text-slate-400">Decision &amp; rules</p>
+          </div>
+        </li>
+      </ol>
+    </nav>
+
+    <!-- Error Banner -->
+    <div id="error-box" class="hidden rounded-xl border border-red-300 bg-red-50 p-4 text-red-900 shadow-sm" role="alert">
+      <div class="flex items-start gap-3">
+        <svg class="h-5 w-5 text-red-600 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+        </svg>
+        <div class="text-sm">
+          <p class="font-semibold">Audit could not be completed</p>
+          <p id="error-message" class="mt-0.5 text-red-800"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Card -->
+    <section id="upload-section" class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+      <div
+        id="drop-zone"
+        tabindex="0"
+        role="button"
+        aria-label="Upload invoice image or PDF"
+        class="rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:border-yellow-500 hover:bg-yellow-50/40 focus:outline-none focus:ring-2 focus:ring-yellow-400 transition-colors p-6 sm:p-8 text-center cursor-pointer"
+      >
+        <input
+          id="file-input"
+          type="file"
+          accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf"
+          class="hidden"
+        />
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#0b1528] text-yellow-400 mb-3">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+        </div>
+        <p class="text-sm sm:text-base font-semibold text-slate-800">
+          Drag and drop an invoice here, or <span class="text-[#0b1528] underline decoration-yellow-400 decoration-2 underline-offset-2">browse files</span>
+        </p>
+        <p class="mt-1 text-xs text-slate-500">
+          Supports PNG, JPG, JPEG, PDF &middot; Max 10 MB
+        </p>
+        <p id="selected-file-label" class="hidden mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#0b1528] text-yellow-300 px-3 py-1 text-xs font-medium"></p>
+      </div>
+
+      <div class="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <button
+          id="sample-btn"
+          type="button"
+          class="text-sm font-medium text-[#0b1528] hover:text-slate-700 underline decoration-yellow-400 decoration-2 underline-offset-4 text-left"
+        >
+          Use a sample invoice
+        </button>
+
+        <button
+          id="submit-btn"
+          type="button"
+          disabled
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-yellow-400 hover:bg-yellow-300 disabled:bg-slate-200 disabled:text-slate-400 disabled:cursor-not-allowed text-[#0b1528] font-bold px-5 py-2.5 text-sm shadow-sm transition-colors"
+        >
+          Audit invoice
+        </button>
+      </div>
+    </section>
+
+    <!-- Loading Card -->
+    <section id="loading-section" class="hidden bg-white rounded-xl border border-slate-200 shadow-sm p-8 text-center">
+      <div class="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-yellow-400"></div>
+      <h2 class="mt-4 text-base font-semibold text-slate-900">Auditing invoice&hellip;</h2>
+      <p id="loading-filename" class="mt-1 text-xs sm:text-sm text-slate-500"></p>
+    </section>
+
+    <!-- Result Section -->
+    <section id="result-section" class="hidden space-y-5">
+      <!-- Summary Header Card -->
+      <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div class="space-y-1">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span id="status-badge" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide"></span>
+              <span id="result-filename" class="text-sm font-semibold text-slate-800 break-all"></span>
+            </div>
+            <p id="result-timestamp" class="text-xs text-slate-500"></p>
+          </div>
+          <button
+            id="reset-btn"
+            type="button"
+            class="self-start sm:self-auto rounded-lg border border-slate-300 bg-white hover:bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition-colors"
+          >
+            Audit another invoice
+          </button>
+        </div>
+
+        <!-- Confidence Bar -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-1.5">
+            <span>Extraction confidence</span>
+            <span id="confidence-value" class="font-bold text-slate-900"></span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+            <div id="confidence-bar" class="h-full rounded-full transition-all duration-300"></div>
+          </div>
+        </div>
+
+        <!-- Reviewer Summary -->
+        <div class="mt-5 rounded-lg bg-slate-50 border border-slate-200 p-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Reviewer summary</h3>
+          <p id="reviewer-summary" class="mt-1.5 text-sm text-slate-800 leading-relaxed whitespace-pre-line"></p>
+        </div>
+
+        <!-- Review Reasons -->
+        <div class="mt-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Guardrail &amp; review reasons</h3>
+          <ul id="review-reasons" class="space-y-1.5 text-sm"></ul>
+        </div>
+      </div>
+
+      <!-- Extracted Fields & Policy Rules Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Extracted Fields Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-[#0b1528] text-white flex items-center justify-between">
+            <h3 class="text-sm font-bold">Extracted fields</h3>
+            <span id="uncertain-count" class="hidden text-xs font-semibold text-yellow-300"></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <tbody id="extracted-fields-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Policy Rules Checked Panel -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 bg-[#0b1528] text-white flex items-center justify-between">
+            <h3 class="text-sm font-bold">Policy rules checked</h3>
+            <span id="violated-count" class="text-xs font-semibold text-slate-300"></span>
+          </div>
+          <ul id="policy-rules-list" class="p-4 space-y-2.5 text-sm"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_URL = "http://127.0.0.1:8000";
+    const MAX_FILE_BYTES = 10 * 1024 * 1024;
+    const ALLOWED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".pdf"];
+    const ALLOWED_MIMES = ["image/png", "image/jpeg", "image/jpg", "application/pdf"];
+
+    const dropZone = document.getElementById("drop-zone");
+    const fileInput = document.getElementById("file-input");
+    const selectedFileLabel = document.getElementById("selected-file-label");
+    const submitBtn = document.getElementById("submit-btn");
+    const sampleBtn = document.getElementById("sample-btn");
+    const resetBtn = document.getElementById("reset-btn");
+
+    const uploadSection = document.getElementById("upload-section");
+    const loadingSection = document.getElementById("loading-section");
+    const loadingFilename = document.getElementById("loading-filename");
+    const resultSection = document.getElementById("result-section");
+
+    const errorBox = document.getElementById("error-box");
+    const errorMessage = document.getElementById("error-message");
+
+    let selectedFile = null;
+
+    function setStep(activeStep) {
+      const steps = [1, 2, 3];
+      steps.forEach((num) => {
+        const badge = document.getElementById(`step-${num}-badge`);
+        const title = document.getElementById(`step-${num}-title`);
+        if (num < activeStep) {
+          badge.className = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-[#0b1528] text-yellow-400";
+          badge.textContent = "✓";
+          title.className = "text-xs sm:text-sm font-semibold text-slate-900 truncate";
+        } else if (num === activeStep) {
+          badge.className = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-yellow-400 text-[#0b1528]";
+          badge.textContent = String(num);
+          title.className = "text-xs sm:text-sm font-semibold text-slate-900 truncate";
+        } else {
+          badge.className = "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold bg-slate-200 text-slate-600";
+          badge.textContent = String(num);
+          title.className = "text-xs sm:text-sm font-semibold text-slate-500 truncate";
+        }
+      });
+    }
+
+    function showError(msg) {
+      errorMessage.textContent = msg;
+      errorBox.classList.remove("hidden");
+    }
+
+    function clearError() {
+      errorBox.classList.add("hidden");
+      errorMessage.textContent = "";
+    }
+
+    function validateFile(file) {
+      if (!file) return "Please choose an invoice file first.";
+      const name = (file.name || "").toLowerCase();
+      const hasValidExt = ALLOWED_EXTENSIONS.some((ext) => name.endsWith(ext));
+      const hasValidMime = !file.type || ALLOWED_MIMES.includes(file.type.toLowerCase());
+      if (!hasValidExt || !hasValidMime) {
+        return "Unsupported file type. Please upload a PNG, JPG, JPEG, or PDF file.";
+      }
+      if (file.size === 0) {
+        return "The selected file is empty.";
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        return "File is larger than the 10 MB limit.";
+      }
+      return null;
+    }
+
+    function setSelectedFile(file) {
+      clearError();
+      const validationError = validateFile(file);
+      if (validationError) {
+        selectedFile = null;
+        selectedFileLabel.classList.add("hidden");
+        submitBtn.disabled = true;
+        showError(validationError);
+        return false;
+      }
+      selectedFile = file;
+      const kb = (file.size / 1024).toFixed(1);
+      selectedFileLabel.textContent = `${file.name} (${kb} KB)`;
+      selectedFileLabel.classList.remove("hidden");
+      submitBtn.disabled = false;
+      return true;
+    }
+
+    function setLoadingState(isLoading, filename = "") {
+      submitBtn.disabled = isLoading || !selectedFile;
+      sampleBtn.disabled = isLoading;
+      if (isLoading) {
+        setStep(2);
+        uploadSection.classList.add("hidden");
+        resultSection.classList.add("hidden");
+        loadingFilename.textContent = filename ? `Processing ${filename}` : "";
+        loadingSection.classList.remove("hidden");
+      } else {
+        loadingSection.classList.add("hidden");
+      }
+    }
+
+    function parseRuleId(ruleText) {
+      const match = String(ruleText).match(/^\s*([A-Za-z0-9_-]+)\s*:/);
+      return match ? match[1] : null;
+    }
+
+    function renderResult(data) {
+      setStep(3);
+      uploadSection.classList.add("hidden");
+      resultSection.classList.remove("hidden");
+
+      const statusBadge = document.getElementById("status-badge");
+      const isApproved = data.status === "auto_approved" && !data.needs_human_review;
+      if (isApproved) {
+        statusBadge.className = "inline-flex items-center gap-1.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 px-3 py-1 text-xs font-bold uppercase tracking-wide";
+        statusBadge.textContent = "Auto-approved";
+      } else {
+        statusBadge.className = "inline-flex items-center gap-1.5 rounded-full bg-red-100 text-red-800 border border-red-300 px-3 py-1 text-xs font-bold uppercase tracking-wide";
+        statusBadge.textContent = "Needs review";
+      }
+
+      document.getElementById("result-filename").textContent = data.filename || "Invoice";
+      const ts = data.timestamp ? new Date(data.timestamp) : null;
+      document.getElementById("result-timestamp").textContent =
+        ts && !Number.isNaN(ts.getTime()) ? `Audited ${ts.toLocaleString()}` : "";
+
+      const ext = data.extraction || {};
+      const confidence = typeof ext.confidence === "number" ? Math.max(0, Math.min(1, ext.confidence)) : 0;
+      const pct = Math.round(confidence * 100);
+      document.getElementById("confidence-value").textContent = `${pct}% (${confidence.toFixed(2)})`;
+      const confBar = document.getElementById("confidence-bar");
+      confBar.style.width = `${pct}%`;
+      confBar.className = `h-full rounded-full transition-all duration-300 ${
+        confidence >= 0.7 ? "bg-emerald-500" : "bg-amber-500"
+      }`;
+
+      document.getElementById("reviewer-summary").textContent =
+        data.reviewer_summary || "No summary returned.";
+
+      const reasonsList = document.getElementById("review-reasons");
+      reasonsList.innerHTML = "";
+      const reasons = Array.isArray(data.review_reasons) ? data.review_reasons : [];
+      if (reasons.length === 0) {
+        const li = document.createElement("li");
+        li.className = "rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-emerald-800";
+        li.textContent = "All deterministic guardrail checks passed.";
+        reasonsList.appendChild(li);
+      } else {
+        reasons.forEach((reason) => {
+          const li = document.createElement("li");
+          li.className = "rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-red-800";
+          li.textContent = reason;
+          reasonsList.appendChild(li);
+        });
+      }
+
+      const uncertainSet = new Set(Array.isArray(ext.uncertain_fields) ? ext.uncertain_fields : []);
+      const uncertainCountEl = document.getElementById("uncertain-count");
+      if (uncertainSet.size > 0) {
+        uncertainCountEl.textContent = `${uncertainSet.size} uncertain`;
+        uncertainCountEl.classList.remove("hidden");
+      } else {
+        uncertainCountEl.classList.add("hidden");
+      }
+
+      const fields = [
+        ["Vendor", "vendor", ext.vendor],
+        ["Invoice #", "invoice_number", ext.invoice_number],
+        ["Date", "invoice_date", ext.invoice_date],
+        ["Category", "category", ext.category],
+        ["Currency", "currency", ext.currency],
+        ["Tax amount", "tax_amount", ext.tax_amount],
+        ["Tax ID", "tax_id", ext.tax_id],
+        ["Total amount", "total_amount", ext.total_amount],
+      ];
+
+      const tbody = document.getElementById("extracted-fields-body");
+      tbody.innerHTML = "";
+      fields.forEach(([label, key, value]) => {
+        const tr = document.createElement("tr");
+        const isUncertain = uncertainSet.has(key);
+        if (isUncertain) {
+          tr.className = "bg-amber-50/70";
+        }
+
+        const th = document.createElement("th");
+        th.scope = "row";
+        th.className = "px-4 py-2.5 font-medium text-slate-600 w-2/5";
+        th.textContent = label;
+
+        const td = document.createElement("td");
+        td.className = "px-4 py-2.5 text-slate-900 font-medium break-words";
+        if (value === null || value === undefined || value === "") {
+          const emptySpan = document.createElement("span");
+          emptySpan.className = "text-slate-400";
+          emptySpan.textContent = "—";
+          td.appendChild(emptySpan);
+        } else {
+          td.textContent = String(value);
+        }
+
+        if (isUncertain) {
+          const badge = document.createElement("span");
+          badge.className = "ml-2 inline-block rounded bg-amber-200 text-amber-900 px-1.5 py-0.5 text-[11px] font-semibold";
+          badge.textContent = "Uncertain";
+          td.appendChild(badge);
+        }
+
+        tr.appendChild(th);
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      });
+
+      const violatedSet = new Set(Array.isArray(data.violated_rule_ids) ? data.violated_rule_ids : []);
+      const rules = Array.isArray(data.retrieved_rules) ? data.retrieved_rules : [];
+      document.getElementById("violated-count").textContent =
+        violatedSet.size > 0 ? `${violatedSet.size} violated` : "0 violated";
+
+      const rulesList = document.getElementById("policy-rules-list");
+      rulesList.innerHTML = "";
+      if (rules.length === 0) {
+        const li = document.createElement("li");
+        li.className = "text-slate-500 text-sm";
+        li.textContent = "No policy rules were retrieved.";
+        rulesList.appendChild(li);
+      } else {
+        rules.forEach((ruleText) => {
+          const ruleId = parseRuleId(ruleText);
+          const isViolated = ruleId && violatedSet.has(ruleId);
+          const li = document.createElement("li");
+          if (isViolated) {
+            li.className = "rounded-lg border border-red-300 bg-red-50 px-3.5 py-2.5 text-red-900 flex items-start justify-between gap-2";
+          } else {
+            li.className = "rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-slate-700 flex items-start justify-between gap-2";
+          }
+
+          const spanText = document.createElement("span");
+          spanText.textContent = ruleText;
+          li.appendChild(spanText);
+
+          if (isViolated) {
+            const pill = document.createElement("span");
+            pill.className = "shrink-0 rounded bg-red-600 text-white px-2 py-0.5 text-[11px] font-bold uppercase";
+            pill.textContent = "Violated";
+            li.appendChild(pill);
+          }
+          rulesList.appendChild(li);
+        });
+      }
+    }
+
+    async function submitFile(file) {
+      const validationError = validateFile(file);
+      if (validationError) {
+        showError(validationError);
+        return;
+      }
+
+      clearError();
+      setLoadingState(true, file.name);
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const response = await fetch(`${API_URL}/audit-invoice`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          let detail = "";
+          try {
+            const errJson = await response.json();
+            detail = errJson.detail || "";
+          } catch (_) {
+            detail = "";
+          }
+
+          if (response.status === 400) {
+            throw new Error(detail || "Invalid file. Please upload a PNG, JPG, JPEG, or PDF under 10 MB.");
+          }
+          if (response.status === 502) {
+            throw new Error(
+              detail
+                ? `AI service error (502): ${detail}`
+                : "The AI audit service could not process this invoice right now. Please try again."
+            );
+          }
+          throw new Error(detail || `Request failed with status ${response.status}.`);
+        }
+
+        const result = await response.json();
+        setLoadingState(false);
+        renderResult(result);
+      } catch (err) {
+        setLoadingState(false);
+        setStep(1);
+        uploadSection.classList.remove("hidden");
+        if (err instanceof TypeError) {
+          showError(`Network error: unable to reach ${API_URL}. Make sure the FastAPI backend is running.`);
+        } else {
+          showError(err.message || "An unexpected error occurred.");
+        }
+      }
+    }
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    dropZone.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      if (fileInput.files && fileInput.files[0]) {
+        setSelectedFile(fileInput.files[0]);
+      }
+    });
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("border-yellow-500", "bg-yellow-50");
+    });
+
+    dropZone.addEventListener("dragleave", () => {
+      dropZone.classList.remove("border-yellow-500", "bg-yellow-50");
+    });
+
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("border-yellow-500", "bg-yellow-50");
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+        setSelectedFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    submitBtn.addEventListener("click", () => {
+      if (selectedFile) {
+        submitFile(selectedFile);
+      }
+    });
+
+    sampleBtn.addEventListener("click", async () => {
+      clearError();
+      try {
+        const res = await fetch("samples/invoice_clean.pdf");
+        if (!res.ok) {
+          throw new Error("Sample invoice could not be loaded (samples/invoice_clean.pdf).");
+        }
+        const blob = await res.blob();
+        const sampleFile = new File([blob], "invoice_clean.pdf", { type: "application/pdf" });
+        if (setSelectedFile(sampleFile)) {
+          await submitFile(sampleFile);
+        }
+      } catch (err) {
+        showError(
+          err instanceof TypeError
+            ? "Could not fetch samples/invoice_clean.pdf. Serve frontend/ over HTTP (e.g. python -m http.server 3000) instead of file://."
+            : err.message
+        );
+      }
+    });
+
+    resetBtn.addEventListener("click", () => {
+      clearError();
+      selectedFile = null;
+      fileInput.value = "";
+      selectedFileLabel.classList.add("hidden");
+      submitBtn.disabled = true;
+      resultSection.classList.add("hidden");
+      uploadSection.classList.remove("hidden");
+      setStep(1);
+    });
+  </script>
+</body>
+</html>
