@@ -8,7 +8,7 @@ from schemas import InvoiceExtraction, PolicyCheck
 
 load_dotenv()
 
-_seen_invoices: set[tuple[str, str, float]] = set()
+_seen_invoices: set[tuple[str, float, str | None]] = set()
 
 
 def _get_currency_limits() -> dict[str, float]:
@@ -82,20 +82,21 @@ def evaluate_guardrail(
             f"Uncertain extracted fields: {', '.join(extraction.uncertain_fields)}."
         )
 
-    if (
-        extraction.vendor
-        and extraction.vendor.strip()
-        and extraction.invoice_number
-        and extraction.invoice_number.strip()
-        and extraction.total_amount is not None
-    ):
-        dup_key = (
-            extraction.vendor.strip().lower(),
-            extraction.invoice_number.strip().lower(),
-            round(float(extraction.total_amount), 2),
-        )
+    inv_num = (extraction.invoice_number or "").strip().lower()
+    vendor = (extraction.vendor or "").strip().lower()
+    inv_date_clean = extraction.invoice_date.strip() if extraction.invoice_date else None
+
+    dup_key: tuple[str, float, str | None] | None = None
+    if extraction.total_amount is not None:
+        amount = round(float(extraction.total_amount), 2)
+        if inv_num:
+            dup_key = (inv_num, amount, inv_date_clean)
+        elif vendor and inv_date_clean:
+            dup_key = (vendor, amount, inv_date_clean)
+
+    if dup_key is not None:
         if dup_key in _seen_invoices:
-            reasons.append("Duplicate invoice detected (vendor, invoice_number, total_amount).")
+            reasons.append("Duplicate invoice detected.")
         else:
             _seen_invoices.add(dup_key)
 
