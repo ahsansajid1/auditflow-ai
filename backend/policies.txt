@@ -1,4 +1,4 @@
-R1: Any single invoice above 500 USD requires manager approval.
+R1: Any single invoice above 500 USD or 100000 PKR requires manager approval.
 R2: Meals and entertainment are limited to 50 USD per invoice.
 R3: Alcohol and tobacco are never reimbursable.
 R4: Software subscriptions above 200 USD require manager approval.
